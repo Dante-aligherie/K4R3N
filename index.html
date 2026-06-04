@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Para Karen 💕</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0a0a0a;color:#f0ede6;font-family:'Lato',sans-serif;min-height:100vh;overflow-x:hidden}
+
+  #start-overlay{
+    position:fixed;inset:0;background:#0a0a0a;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:200;cursor:pointer;padding:2rem;
+  }
+  #start-overlay .heart{font-size:4rem;margin-bottom:1.2rem;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  #start-overlay h2{font-family:'Playfair Display',serif;font-style:italic;font-size:1.7rem;color:#c9a96e;text-align:center;margin-bottom:0.5rem}
+  #start-overlay p{font-size:0.82rem;color:#555;letter-spacing:0.1em;text-align:center;margin-top:0.4rem}
+
+  #player{display:none;flex-direction:column;align-items:center;min-height:100vh}
+
+  .carousel-wrap{width:100%;max-width:540px;position:relative;overflow:hidden;background:#000}
+  .carousel-track{display:flex;transition:transform 0.7s cubic-bezier(0.4,0,0.2,1)}
+  .carousel-track img{width:100vw;max-width:540px;min-width:100vw;height:auto;max-height:75vh;object-fit:contain;background:#000;flex-shrink:0;display:block}
+  .carousel-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.3);transition:background .3s,transform .3s}
+  .dot.active{background:#c9a96e;transform:scale(1.35)}
+
+  .dedication{width:100%;max-width:540px;padding:1.4rem 1.5rem 0.4rem;text-align:center}
+  .from-to{font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:#c9a96e;margin-bottom:0.45rem}
+  .deco-line{width:36px;height:1px;background:#c9a96e;margin:0 auto 0.7rem;opacity:0.45}
+  .song-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;line-height:1.2;color:#f0ede6;margin-bottom:0.2rem}
+  .artist{font-size:0.85rem;color:#777;font-style:italic;margin-bottom:0.7rem}
+  .message{font-size:0.95rem;color:#ccc;line-height:1.7;font-style:italic;max-width:320px;margin:0 auto 1.2rem}
+
+  .progress-wrap{width:100%;max-width:540px;padding:0 1.5rem}
+  .progress-bar{width:100%;height:3px;background:#222;border-radius:2px;margin-bottom:0.4rem;cursor:pointer}
+  .progress-fill{height:100%;background:#c9a96e;border-radius:2px;width:0%;transition:width .5s linear}
+  .time-row{display:flex;justify-content:space-between;font-size:0.7rem;color:#555;letter-spacing:0.05em}
+
+  .controls{display:flex;align-items:center;justify-content:center;gap:2rem;padding:1.1rem 1.5rem 1.4rem;width:100%;max-width:540px}
+  .ctrl-btn{background:none;border:none;cursor:pointer;color:#666;font-size:1.35rem;line-height:1;transition:color .2s,transform .15s;padding:.4rem}
+  .ctrl-btn:hover{color:#f0ede6}.ctrl-btn:active{transform:scale(0.88)}
+  .play-btn{width:56px;height:56px;border-radius:50%;border:1.5px solid #c9a96e;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.35rem;color:#c9a96e;transition:background .2s,transform .15s}
+  .play-btn:hover{background:rgba(201,169,110,.12)}.play-btn:active{transform:scale(0.92)}
+
+  .volume-wrap{display:flex;align-items:center;gap:.5rem;padding:0 1.5rem 2rem;width:100%;max-width:540px}
+  .volume-wrap span{font-size:1rem}
+  input[type=range].vol{flex:1;accent-color:#c9a96e;height:3px}
+
+  .fade-in{animation:fadeIn .8s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div id="start-overlay" onclick="startAll()">
+  <div class="heart">💕</div>
+  <h2>Para Karen</h2>
+  <p>toca para abrir tu dedicatoria</p>
+</div>
+
+<section id="player">
+  <div class="carousel-wrap" id="carousel-wrap">
+    <div class="carousel-track" id="carousel-track">
+      <img src="1.jpeg" alt="">
+      <img src="2.jpeg" alt="">
+      <img src="3.jpeg" alt="">
+    </div>
+    <div class="carousel-dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <div class="dedication fade-in">
+    <div class="from-to">Sebastián → Karen</div>
+    <div class="deco-line"></div>
+    <div class="song-title">Congratulations</div>
+    <div class="artist">Mac Miller feat. Bilal</div>
+    <div class="message">Tqm, espero que te guste,<br>programado con amor. 💕</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar" onclick="seek(event)">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="time-row">
+      <span id="time-cur">0:00</span>
+      <span id="time-tot">0:00</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="skip(-10)">⏪</button>
+    <button class="play-btn" id="play-btn" onclick="togglePlay()">⏸</button>
+    <button class="ctrl-btn" onclick="skip(10)">⏩</button>
+  </div>
+
+  <div class="volume-wrap">
+    <span>🔈</span>
+    <input type="range" class="vol" min="0" max="1" step="0.01" value="1" oninput="setVol(this.value)">
+    <span>🔊</span>
+  </div>
+</section>
+
+<audio id="audio-el" loop src="cancion.mp3"></audio>
+
+<script>
+  let current = 0;
+  const total = 3;
+  let timer = null;
+
+  function startAll() {
+    document.getElementById('start-overlay').style.display = 'none';
+    document.getElementById('player').style.display = 'flex';
+    const audio = document.getElementById('audio-el');
+    audio.play().catch(e => console.warn(e));
+    document.getElementById('play-btn').textContent = '⏸';
+    startCarousel();
+  }
+
+  function goToSlide(n) {
+    current = (n + total) % total;
+    const w = document.getElementById('carousel-wrap').offsetWidth || window.innerWidth;
+    document.getElementById('carousel-track').style.transform = 'translateX(-' + (current * w) + 'px)';
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  function startCarousel() {
+    clearInterval(timer);
+    timer = setInterval(() => goToSlide(current + 1), 4500);
+  }
+
+  function togglePlay() {
+    const a = document.getElementById('audio-el');
+    if (a.paused) { a.play(); document.getElementById('play-btn').textContent = '⏸'; }
+    else { a.pause(); document.getElementById('play-btn').textContent = '▶'; }
+  }
+
+  function skip(s) {
+    const a = document.getElementById('audio-el');
+    a.currentTime = Math.max(0, Math.min(a.duration || 0, a.currentTime + s));
+  }
+
+  function setVol(v) { document.getElementById('audio-el').volume = parseFloat(v); }
+
+  function seek(e) {
+    const a = document.getElementById('audio-el');
+    if (!a.duration) return;
+    a.currentTime = (e.offsetX / document.getElementById('progress-bar').offsetWidth) * a.duration;
+  }
+
+  function fmt(s) {
+    if (!s || isNaN(s)) return '0:00';
+    return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+  }
+
+  const audio = document.getElementById('audio-el');
+  audio.addEventListener('timeupdate', () => {
+    const pct = audio.duration ? (audio.currentTime / audio.duration * 100) : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('time-cur').textContent = fmt(audio.currentTime);
+  });
+  audio.addEventListener('loadedmetadata', () => {
+    document.getElementById('time-tot').textContent = fmt(audio.duration);
+  });
+
+  window.addEventListener('resize', () => goToSlide(current));
+</script>
+</body>
+</html>
